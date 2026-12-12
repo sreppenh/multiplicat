@@ -1,0 +1,58 @@
+# Multiplicat
+
+A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet with your cat buddy, blasting the asteroid that has the right answer.
+
+## How it plays
+
+- **13 planets, one per times table,** in this order: 0, 1, 2, 10, 5, 11, 9, 3, 4, 6, 7, 8, 12. Each new table mixes in the ones before it.
+- **Four levels per planet:**
+  1. **Meet it:** blast, just the new table
+  2. **Mix it:** blast, new and old tables
+  3. **Speed it:** type answers on the number pad, which fires on its own
+  4. **Boss:** 15 problems against the planet's boss. Snake Planet's boss is Rat-Bot.
+- **Stars:**
+  - 1 star for finishing
+  - 2 stars for the accuracy goal
+  - 3 stars for the accuracy goal *and* the speed goal
+  - 2 stars opens the next level. 3 stars on a boss opens the next planet and earns its sticker.
+- **Ranks:** Cadet → Pilot → Commander → King of Cobras.
+  - He moves up after 3 stars on 5 levels in a row. King of Cobras also needs 12 levels with gold stars.
+  - Stars are colored by the rank they were earned at: bronze, silver, gold, then rainbow.
+  - Ranks never go down.
+- **Time boost:** after 3 tries on a level without 3 stars, that level gets +1 second (up to +3s). It goes away once he gets 3 stars there.
+- **Missed facts come back** three problems later, and weak facts show up more often in mixed levels.
+- **Grown-ups:** press and hold the ⚙ on the map for 2 seconds. You can turn sound on or off, set the rank, open every planet, or reset (type RESET).
+
+## Files
+
+- `index.html`: the page
+- `css/style.css`: the look
+- `js/data.js`: **planets, levels and ranks.** Change names, colors, the order of tables or goals here.
+- `js/progress.js`: stars, unlocking, ranks and time boosts, saved in the browser
+- `js/facts.js`: picks problems and near-miss wrong answers
+- `js/round.js`: a level (blast, number pad, boss)
+- `js/map.js`, `js/results.js`, `js/overlays.js`: the other screens
+- `js/sprites.js`: pixel art, drawn from little text grids
+- `js/sound.js`: synth sound effects
+
+There's no build step: it's plain HTML, CSS and JavaScript modules.
+
+## Run it locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening `index.html` straight from disk won't work, because JavaScript modules need a web server.
+
+## Deploy
+
+Import this repository in Vercel (**Add New → Project**). Choose the "Other" framework preset, with no build command and no output directory. Every push to `main` deploys.
+
+## Where progress lives
+
+Progress is saved in the iPad's browser storage and is tied to the web address. Always open the game from the same address (ideally from the Home Screen icon) so his stars stay in one place.
+
+## Fonts
+
+Press Start 2P and VT323 load from Google Fonts.
