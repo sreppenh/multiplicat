@@ -7,7 +7,9 @@ import {
 } from './data.js';
 
 const KEY = 'multiplicat';
-const VERSION = 2; // bump when planets change order, so old saves don't land on the wrong planet
+const VERSION = 3; // level progress is keyed by planet id, so reordering planets keeps his stars
+// Planet order in save version 2 (levels were saved by position then).
+const V2_ORDER = ['cat', 'car', 'candy', 'robot', 'ocean', 'western', 'lava', 'junk', 'dino', 'snake', 'core'];
 
 const fresh = () => ({
   v: VERSION,
@@ -25,6 +27,17 @@ let state = load();
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && saved.v === 2) {
+      // Move version 2 saves (keyed by planet position) to planet ids.
+      const levels = {};
+      for (const [k, rec] of Object.entries(saved.levels || {})) {
+        const [i, l] = k.split('-');
+        if (V2_ORDER[+i]) levels[`${V2_ORDER[+i]}-${l}`] = rec;
+      }
+      saved.levels = levels;
+      saved.v = VERSION;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* private mode */ }
+    }
     if (!saved || saved.v !== VERSION) return fresh();
     const base = fresh();
     return { ...base, ...saved, settings: { ...base.settings, ...(saved.settings || {}) } };
@@ -45,7 +58,7 @@ export function setRank(i) { state.rank = Math.max(0, Math.min(RANKS.length - 1,
 export function setUnlockAll(on) { state.unlockAll = on; save(); }
 export function setSound(on) { state.settings.sound = on; save(); }
 
-const key = (p, l) => `${p}-${l}`;
+const key = (p, l) => `${PLANETS[p].id}-${l}`;
 export const level = (p, l) => state.levels[key(p, l)] || { stars: 0, rank: 0, tries: 0, boost: 0 };
 
 // Level 1 of a planet opens when the previous planet's boss has 3 stars.

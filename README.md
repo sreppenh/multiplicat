@@ -5,7 +5,7 @@ A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet w
 ## How it plays
 
 - **Splash page:** PLAY jumps to his next level, and MAP opens the level map.
-- **11 planets, one per times table,** in this order: 2, 10, 5, 11, 9, 3, 4, 6, 7, 8, 12. The 0s and 1s don't get planets: they show up in every mixed level.
+- **11 planets, one per times table,** in this order: 2, 10, 5, 3, 4, 6, 7, 8, 9, 11, 12. The 0s and 1s don't get planets: they show up in every mixed level.
 - **Four levels per planet:**
   1. **Meet it:** just the new table
   2. **Mix it:** new and old tables, plus 0s and 1s

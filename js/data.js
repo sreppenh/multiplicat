@@ -21,13 +21,13 @@ export const PLANETS = [
   { n: 2,  id: 'cat',      name: 'Cat Land',         games: ['blast', 'cage', 'draw'], sky: '#2A1440', sky2: '#3D1D5C', ground: '#FF9F43', ground2: '#D9772A', rock: '#B58CD9', rockDark: '#7E5AA6', accent: '#FF7BAC', boss: 'Mega Yarn Ball' },
   { n: 10, id: 'car',      name: 'Car Planet',       games: ['draw', 'blast', 'cage'], sky: '#3A1426', sky2: '#6B2A2E', ground: '#3A3A48', ground2: '#26262F', rock: '#C76B3A', rockDark: '#8A4423', accent: '#FFD800', boss: 'Monster Truck' },
   { n: 5,  id: 'candy',    name: 'Candy Planet',     games: ['cage', 'blast', 'draw'], sky: '#3B0F3A', sky2: '#5E1A5C', ground: '#FF8FC8', ground2: '#E0609F', rock: '#FFC2E2', rockDark: '#D97FB0', accent: '#7FE7FF', boss: 'Gumdrop King' },
-  { n: 11, id: 'robot',    name: 'Robot Planet',     games: ['blast', 'draw', 'cage'], sky: '#101820', sky2: '#1C2A36', ground: '#5C6B7A', ground2: '#3E4A56', rock: '#9AA0B5', rockDark: '#626879', accent: '#3DDC84', boss: 'Mainframe' },
-  { n: 9,  id: 'ocean',    name: 'Ocean Planet',     games: ['cage', 'draw', 'blast'], sky: '#06223A', sky2: '#0B3558', ground: '#1E6FA8', ground2: '#155585', rock: '#5FB3C9', rockDark: '#357F93', accent: '#FFD800', boss: 'Giant Squid' },
   { n: 3,  id: 'western',  name: 'Western Planet',   games: ['draw', 'cage', 'blast'], sky: '#4A2412', sky2: '#7A3B18', ground: '#C98A3D', ground2: '#A0632D', rock: '#D9A066', rockDark: '#A06A3A', accent: '#3DDC84', boss: 'Robo Sheriff' },
   { n: 4,  id: 'lava',     name: 'Lava Planet',      games: ['blast', 'cage', 'draw'], sky: '#240808', sky2: '#3A0F12', ground: '#5A2A1A', ground2: '#3A1A10', rock: '#7A3A2A', rockDark: '#4A1E14', accent: '#FF5A1F', boss: 'Magma Monster' },
   { n: 6,  id: 'junk',     name: 'Junk Food Planet', games: ['draw', 'blast', 'cage'], sky: '#2B1030', sky2: '#4A1A3A', ground: '#F5B041', ground2: '#C98A24', rock: '#C9773A', rockDark: '#8B4513', accent: '#3DDC84', boss: 'Burger Bot' },
   { n: 7,  id: 'dino',     name: 'Dinosaur Planet',  games: ['blast', 'draw', 'cage'], sky: '#102414', sky2: '#1A3A20', ground: '#5A8F3A', ground2: '#3F6B28', rock: '#E8DDB5', rockDark: '#B3A67A', accent: '#FF9F43', boss: 'T-Rex' },
   { n: 8,  id: 'snake',    name: 'Snake Planet',     games: ['cage', 'draw', 'blast'], sky: '#071C14', sky2: '#0B2A1F', ground: '#2E8B57', ground2: '#1E6B43', rock: '#7E8C7A', rockDark: '#4E5A4B', accent: '#3DDC84', boss: 'Rat-Bot' },
+  { n: 9,  id: 'ocean',    name: 'Ocean Planet',     games: ['draw', 'blast', 'cage'], sky: '#06223A', sky2: '#0B3558', ground: '#1E6FA8', ground2: '#155585', rock: '#5FB3C9', rockDark: '#357F93', accent: '#FFD800', boss: 'Giant Squid' },
+  { n: 11, id: 'robot',    name: 'Robot Planet',     games: ['blast', 'draw', 'cage'], sky: '#101820', sky2: '#1C2A36', ground: '#5C6B7A', ground2: '#3E4A56', rock: '#9AA0B5', rockDark: '#626879', accent: '#3DDC84', boss: 'Mainframe' },
   { n: 12, id: 'core',     name: 'Galaxy Core',      games: ['draw', 'cage', 'blast'], sky: '#120626', sky2: '#24104A', ground: '#6A35D0', ground2: '#4A2398', rock: '#B58CFF', rockDark: '#7A52C9', accent: '#FFD800', boss: 'Galaxy Guardian' },
 ];
 
