@@ -3,7 +3,8 @@
 import * as P from './progress.js';
 import { setSoundEnabled, unlockAudio } from './sound.js';
 import { startSky } from './ui.js';
-import { renderMap, setOnPlay } from './map.js';
+import { renderMap, setOnPlay, setOnHome } from './map.js';
+import { renderSplash } from './splash.js';
 import { startRound, setRoundHandlers } from './round.js';
 import { showResults, setResultHandlers } from './results.js';
 
@@ -13,7 +14,8 @@ startSky();
 const play = (p, l) => { unlockAudio(); startRound(p, l); };
 
 setOnPlay(play);
+setOnHome(() => renderSplash({ play, map: renderMap }));
 setRoundHandlers((summary, res) => showResults(summary, res), renderMap);
 setResultHandlers({ map: renderMap, play });
 
-renderMap();
+renderSplash({ play, map: renderMap });

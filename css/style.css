@@ -28,7 +28,7 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 /* ---------- Map ---------- */
 #map { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(var(--safe-t) + 16px) 20px calc(var(--safe-b) + 40px); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 28px; flex-wrap: wrap; }
-.logo { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.logo { display: flex; align-items: center; gap: 12px; margin-right: auto; min-height: 44px; }
 .logo h1 { margin: 0; font: 22px/1 var(--pixel); color: var(--gold); text-shadow: 3px 3px 0 #9B5CFF; }
 .chip { display: flex; align-items: center; gap: 8px; font: 12px/1 var(--pixel); padding: 10px 12px; min-height: 44px; }
 .gear { width: 48px; height: 48px; display: grid; place-items: center; font: 18px var(--pixel); position: relative; }
@@ -175,3 +175,75 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .gw .opt.on { background: var(--gold); color: #000; }
 .gw input { font: 24px var(--text); padding: 8px 12px; background: #000; color: #fff; border: 3px solid #fff; width: 160px; }
 .gw small { color: var(--mut); font-size: 20px; }
+
+/* ---------- Highway lanes ---------- */
+.road { position: absolute; bottom: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #26262F; box-shadow: 0 0 0 4px #fff; z-index: 2; }
+.road::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(#FFD800 0 28px, transparent 28px 56px) calc(33.33% - 3px) 0 / 6px 100% no-repeat,
+              repeating-linear-gradient(#FFD800 0 28px, transparent 28px 56px) calc(66.66% + 3px) 0 / 6px 100% no-repeat;
+  animation: drive .4s steps(4) infinite; }
+@keyframes drive { to { background-position: calc(33.33% - 3px) 56px, calc(66.66% + 3px) 56px; } }
+.lane { height: 100%; }
+.lane:active { background: #ffffff10; }
+.gate { position: absolute; z-index: 3; height: 70px; display: grid; place-items: center; font-size: clamp(20px, 3vw, 28px); }
+.gate.bad { box-shadow: 0 0 0 4px var(--bad); color: var(--bad); }
+.gate.good { box-shadow: 0 0 0 4px var(--good); color: var(--good); }
+#round[data-mode="lanes"] .ufo { transform: translateX(-50%); transition: left .12s steps(3); }
+.ufo.spin { animation: spin .6s steps(8); }
+@keyframes spin { to { transform: translateX(-50%) rotate(360deg); } }
+
+/* ---------- Quick-draw ---------- */
+.cactus { position: absolute; z-index: 1; }
+.duel { position: absolute; z-index: 3; width: 120px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.duel .robo { transform: translateY(70px); clip-path: inset(0 0 70px 0); transition: transform .15s steps(3), clip-path .15s steps(3); }
+.duel.up .robo { transform: translateY(0); clip-path: inset(0 0 0 0); }
+.duel .crate { position: relative; z-index: 1; margin-top: -24px; width: 120px; height: 64px; display: grid; place-items: center; font-size: 24px; background: #6B3A1A; }
+.duel.down .robo { transform: translateY(50px) rotate(-90deg); opacity: 0; transition: transform .3s steps(4), opacity .3s steps(4); }
+.duel.dodge .robo { animation: wob .4s steps(4); }
+.duel.dodge .crate { box-shadow: 0 0 0 4px var(--bad); color: var(--bad); }
+.duel.right .crate { box-shadow: 0 0 0 4px var(--good); color: var(--good); }
+.drawcall { position: absolute; left: 50%; transform: translateX(-50%); z-index: 4; font-size: clamp(20px, 4vw, 34px); color: #fff; text-shadow: 4px 4px 0 #000; }
+.drawcall.go { color: var(--gold); animation: popin .2s steps(3); }
+.drawcall.gone { opacity: 0; transition: opacity .2s; }
+
+/* ---------- Snake cage ---------- */
+.cage { position: absolute; z-index: 2; background: #00000066; box-shadow: 0 0 0 4px #fff; }
+.cage .bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #fff 0 4px, transparent 4px 28px); opacity: .85; pointer-events: none; }
+.cage .tag { position: absolute; left: 50%; top: -26px; transform: translateX(-50%); padding: 8px 14px; font-size: clamp(16px, 2.6vw, 24px); z-index: 2; }
+.cage.over { box-shadow: 0 0 0 4px var(--gold); }
+.cage.locked { box-shadow: 0 0 0 4px var(--good); }
+.cage.locked .tag { color: var(--good); }
+.cage.rattle { animation: wob .4s steps(4); box-shadow: 0 0 0 4px var(--bad); }
+.cage.right { box-shadow: 0 0 0 4px var(--good); }
+.snake { position: absolute; z-index: 4; cursor: grab; touch-action: none; padding: 10px; }
+.snake img { animation: catbob .5s steps(2) infinite alternate; }
+.snake.held { cursor: grabbing; filter: drop-shadow(4px 4px 0 #000); }
+.snake.caged { transform: scale(.7); }
+.basket { position: absolute; z-index: 1; width: 180px; height: 26px; background: #8B4513; box-shadow: 0 0 0 4px #fff; }
+
+/* ---------- Hatch the egg ---------- */
+.nest { position: absolute; z-index: 1; height: 34px; background: repeating-linear-gradient(90deg, #8B5A2B 0 12px, #6B3F1A 12px 24px); box-shadow: 0 0 0 4px #000; }
+.egg { position: absolute; z-index: 3; display: grid; place-items: center; }
+.egg .shell { position: absolute; inset: 0; }
+.egg .shell img { width: 100%; height: 100%; }
+.egg .n { position: relative; color: #000; margin-top: 18%; text-shadow: 2px 2px 0 #fff; }
+.egg.wobble { animation: wob .4s steps(4); }
+.egg.wobble .shell img { filter: sepia(1) saturate(6) hue-rotate(-40deg); }
+.egg.right .shell img { filter: drop-shadow(4px 0 0 var(--good)) drop-shadow(-4px 0 0 var(--good)) drop-shadow(0 4px 0 var(--good)) drop-shadow(0 -4px 0 var(--good)); }
+.egg.hatch { animation: hop .4s steps(4); }
+.egg.hatch .n { opacity: 0; }
+@keyframes hop { 50% { transform: translateY(-20px); } }
+
+/* ---------- Splash ---------- */
+#splash { display: none; }
+#splash.on { display: flex; }
+.splash { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 24px; text-align: center; }
+.splash h1 { margin: 0; font: clamp(32px, 7vw, 64px)/1.1 var(--pixel); color: var(--gold); text-shadow: 5px 5px 0 #9B5CFF, 10px 10px 0 #000; }
+.beamscene { position: relative; display: flex; flex-direction: column; align-items: center; }
+.beamscene .u { animation: hover 1.2s steps(4) infinite alternate; position: relative; z-index: 2; }
+.beam { width: 150px; height: 130px; margin-top: -6px; background: #FFD80044; clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%); animation: twinkle .5s steps(2) infinite; }
+.beamscene .c { margin-top: -70px; animation: float 1.6s steps(4) infinite alternate; }
+@keyframes float { to { transform: translateY(-16px); } }
+.splash .btns { gap: 22px; }
+.splash .btn { min-height: 72px; padding: 0 40px; font-size: 20px; }
+.splash .sub { font-size: 26px; color: var(--mut); }

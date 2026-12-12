@@ -7,9 +7,10 @@ import {
 } from './data.js';
 
 const KEY = 'multiplicat';
+const VERSION = 2; // bump when planets change order, so old saves don't land on the wrong planet
 
 const fresh = () => ({
-  v: 1,
+  v: VERSION,
   rank: 0,          // index into RANKS
   streak: 0,        // 3-star levels in a row
   levels: {},       // "planet-level" -> { stars, rank, tries, boost }
@@ -24,7 +25,7 @@ let state = load();
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (!saved) return fresh();
+    if (!saved || saved.v !== VERSION) return fresh();
     const base = fresh();
     return { ...base, ...saved, settings: { ...base.settings, ...(saved.settings || {}) } };
   } catch (e) {

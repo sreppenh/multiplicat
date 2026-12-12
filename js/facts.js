@@ -1,6 +1,6 @@
 // Picks the problems for a level and makes believable wrong answers.
 
-import { PLANETS, LEVELS } from './data.js';
+import { PLANETS, LEVELS, ALWAYS_MIXED } from './data.js';
 import { weakness } from './progress.js';
 
 export const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
@@ -24,11 +24,12 @@ const allWith = (t) => Array.from({ length: 13 }, (_, b) => [t, b]);
 export function buildFacts(p, l) {
   const t = PLANETS[p].n;
   const lv = LEVELS[l];
-  const known = PLANETS.slice(0, p).map((pl) => pl.n);
+  // Tables already learned, plus the 0s and 1s, which only ever show up mixed in.
+  const known = [...ALWAYS_MIXED, ...PLANETS.slice(0, p).map((pl) => pl.n)];
   const count = lv.count;
   let out;
 
-  if (lv.id === 'meet' || known.length === 0) {
+  if (lv.id === 'meet') {
     // Every fact of this table once (in random order), then repeats.
     out = [];
     while (out.length < count) out.push(...shuffle(allWith(t)));

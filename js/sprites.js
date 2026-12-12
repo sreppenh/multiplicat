@@ -98,6 +98,69 @@ WWWWWWWW
 WWWKKWWW
 WWWKKWWW
 WWWWWWWW`,
+  robo: `
+...HHHHHH...
+..HHHHHHHH..
+HHHHHHHHHHHH
+...GGGGGG...
+...GRGGRG...
+...GGGGGG...
+...GKKKKG...
+....GGGG....
+..GGGGGGGG..
+.GG.GGGG.GG.
+.GG.GYYG.GG.
+.WW.GGGG.WW.
+....G..G....
+....G..G....
+...HH..HH...`,
+  cactus: `
+...GG...
+..GGGG..
+G.GGGG..
+G.GGGG.G
+GGGGGG.G
+.GGGGGGG
+..GGGG..
+..GGGG..
+..GGGG..
+..GGGG..`,
+  egg: `
+...EEEE...
+..EEEEEE..
+.EEESEEEE.
+.EEEEEEEE.
+EEEEEESEEE
+EESEEEEEEE
+EEEEEEEEEE
+EEEEESEEEE
+.EEEEEEEE.
+..EEEEEE..`,
+  hatched: `
+...GGGG...
+..GGWKGG..
+..GGGGGGG.
+..GGGGRRR.
+.EGGGGGGE.
+EEEGGGGEEE
+EE.EGGE.EE
+EEEEEEEEEE
+.EEEEEEEE.
+..EEEEEE..`,
+  snake: `
+..........SSSS..
+.........SSWKS..
+...SSS...SSSSSRR
+..SSSSS..SSSS..R
+.SS...SSSSSS....
+SS.....SSSS.....`,
+  coin: `
+.YYYY.
+YYWYYY
+YWYYYY
+YYYYYY
+YYYYYY
+.YYYY.`,
   heart: `
 .RR.RR.
 RRRRRRR
@@ -111,6 +174,7 @@ const BASE = {
   C: '#7FE7FF', W: '#FFFFFF', P: '#9B5CFF', p: '#6A35D0', Y: '#FFD800', K: '#000000',
   O: '#FF9F43', i: '#FF7BAC', R: '#8C8FA8', D: '#5A5E7A', G: '#9AA0B5', B: '#7FE7FF',
   r: '#A67B5B', A: '#FFD800', M: '#3A0F12',
+  H: '#8B4513', E: '#F4ECD0', S: '#3DDC84',
 };
 
 const cache = new Map();

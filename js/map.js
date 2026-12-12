@@ -1,6 +1,6 @@
 // The level map: planets stacked from Home Moon (bottom) upward, four levels each.
 
-import { PLANETS, LEVELS, RANKS } from './data.js';
+import { PLANETS, LEVELS, RANKS, GAMES, gameFor } from './data.js';
 import * as P from './progress.js';
 import { img, planetImg } from './sprites.js';
 import { $, show, starImg, paint } from './ui.js';
@@ -10,7 +10,8 @@ import { openStickers, openGrownups } from './overlays.js';
 let onPlay = () => {};
 export const setOnPlay = (fn) => { onPlay = fn; };
 
-const MODE_LABEL = { blast: 'BLAST', pad: 'TYPE', boss: 'BOSS' };
+let onHome = () => {};
+export const setOnHome = (fn) => { onHome = fn; };
 
 export function renderMap() {
   paint(PLANETS[0]);
@@ -32,7 +33,7 @@ export function renderMap() {
         ${isHere ? `<span class="ufo-here">${img('ufo', 3)}</span>` : ''}
         ${rec.boost ? `<span class="boost-tag">+${rec.boost}s</span>` : ''}
         <span class="ln">${lv.name.toUpperCase()}</span>
-        ${ok ? `<span class="mode">${MODE_LABEL[lv.mode]}</span>` : img('lock', 4)}
+        ${ok ? `<span class="mode">${GAMES[gameFor(p, l)].label}</span>` : img('lock', 4)}
         <span class="stars">${stars}</span>
       </button>`;
     }).join('');
@@ -44,7 +45,7 @@ export function renderMap() {
 
   $('#map').innerHTML = `
     <header class="top box">
-      <div class="logo">${img('ufo', 3)}${img('cat', 3)}<h1>MULTIPLICAT</h1></div>
+      <button class="logo" id="homeBtn" aria-label="Back to start">${img('ufo', 3)}${img('cat', 3)}<h1>MULTIPLICAT</h1></button>
       <div class="chip box" title="Your rank">${rankStar}<span>${rank.name.toUpperCase()}</span></div>
       <div class="chip box">${starImg(st.rank, 2)}<span>${P.totalStars()}</span></div>
       <button class="chip box" id="stickersBtn">STICKERS ${stickers}/${PLANETS.length}</button>
@@ -58,6 +59,7 @@ export function renderMap() {
     unlockAudio(); sfx.tap();
     onPlay(+b.dataset.p, +b.dataset.l);
   };
+  $('#homeBtn').onclick = () => { sfx.tap(); onHome(); };
   $('#stickersBtn').onclick = () => { unlockAudio(); sfx.tap(); openStickers(); };
 
   // Grown-ups button: press and hold for 2 seconds.

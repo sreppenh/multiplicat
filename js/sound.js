@@ -59,5 +59,8 @@ export const sfx = {
   star: (i) => [0, 4, 7, 12].forEach((s, j) => tone(note(s + i * 3), 140, 0.13, j * 60, 'square')),
   fanfare: () => [0, 4, 7, 12, 7, 12, 16].forEach((s, j) => tone(note(s), j === 6 ? 500 : 140, 0.13, j * 120, 'square')),
   unlock: () => [12, 16, 19, 24].forEach((s, j) => tone(note(s), 120, 0.12, j * 90, 'triangle')),
+  draw: () => { tone(note(7), 90, 0.14, 0, 'square'); tone(note(12), 160, 0.14, 100, 'square'); },
+  bang: () => { noise(260, 0.5, 0); tone(220, 120, 0.2, 0, 'square', 60); },
+  hatch: () => { noise(80, 0.25, 0); [12, 16, 19].forEach((s, j) => tone(note(s), 90, 0.12, 80 + j * 70, 'square')); },
   meow: () => { tone(700, 260, 0.12, 0, 'triangle', 500); },
 };

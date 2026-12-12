@@ -4,12 +4,14 @@ A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet w
 
 ## How it plays
 
-- **13 planets, one per times table,** in this order: 0, 1, 2, 10, 5, 11, 9, 3, 4, 6, 7, 8, 12. Each new table mixes in the ones before it.
+- **Splash page:** PLAY jumps to his next level, and MAP opens the level map.
+- **11 planets, one per times table,** in this order: 2, 10, 5, 11, 9, 3, 4, 6, 7, 8, 12. The 0s and 1s don't get planets: they show up in every mixed level.
 - **Four levels per planet:**
-  1. **Meet it:** blast, just the new table
-  2. **Mix it:** blast, new and old tables
-  3. **Speed it:** type answers on the number pad, which fires on its own
-  4. **Boss:** 15 problems against the planet's boss. Snake Planet's boss is Rat-Bot.
+  1. **Meet it:** just the new table
+  2. **Mix it:** new and old tables, plus 0s and 1s
+  3. **Speed it:** more mixing
+  4. **Boss:** 15 problems, typed on the number pad. Each right answer zaps the boss. Snake Planet's boss is Rat-Bot.
+- **Five tap games:** Blast the asteroid, Highway lanes, Quick-draw, Snake cage (drag the snake or tap a cage) and Hatch the egg. Each planet uses three of them for its first three levels (set in `js/data.js`).
 - **Stars:**
   - 1 star for finishing
   - 2 stars for the accuracy goal
@@ -30,8 +32,8 @@ A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet w
 - `js/data.js`: **planets, levels and ranks.** Change names, colors, the order of tables or goals here.
 - `js/progress.js`: stars, unlocking, ranks and time boosts, saved in the browser
 - `js/facts.js`: picks problems and near-miss wrong answers
-- `js/round.js`: a level (blast, number pad, boss)
-- `js/map.js`, `js/results.js`, `js/overlays.js`: the other screens
+- `js/round.js`: a level, with all five tap games and the typed boss
+- `js/splash.js`, `js/map.js`, `js/results.js`, `js/overlays.js`: the other screens
 - `js/sprites.js`: pixel art, drawn from little text grids
 - `js/sound.js`: synth sound effects
 
