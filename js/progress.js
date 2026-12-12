@@ -2,7 +2,7 @@
 // Everything lives in localStorage on the iPad, tied to the web address.
 
 import {
-  PLANETS, LEVELS, RANKS, PROMOTE_STREAK, KING_GOLD_LEVELS,
+  PLANETS, LEVELS, RANKS, GAMES, gameFor, PROMOTE_STREAK, KING_GOLD_LEVELS,
   BOOST_AFTER, BOOST_MS, BOOST_MAX,
 } from './data.js';
 
@@ -72,8 +72,9 @@ export function currentSpot() {
   return last;
 }
 
-// Speed goal for this level, including any time boost.
-export const paceFor = (p, l) => RANKS[state.rank].pace + level(p, l).boost * BOOST_MS;
+// Speed goal for this level: the rank's pace, plus any time boost, plus extra for slower games.
+export const paceFor = (p, l) => RANKS[state.rank].pace + level(p, l).boost * BOOST_MS + GAMES[gameFor(p, l)].bonus;
+export const choices = () => RANKS[state.rank].choices;
 export const accuracyGoal = () => RANKS[state.rank].accuracy;
 
 export function starsFor(right, total, avgMs, pace) {

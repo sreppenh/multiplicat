@@ -11,7 +11,9 @@ A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet w
   2. **Mix it:** new and old tables, plus 0s and 1s
   3. **Speed it:** more mixing
   4. **Boss:** 15 problems, typed on the number pad. Each right answer zaps the boss. Snake Planet's boss is Rat-Bot.
-- **Five tap games:** Blast the asteroid, Highway lanes, Quick-draw, Snake cage (drag the snake or tap a cage) and Hatch the egg. Each planet uses three of them for its first three levels (set in `js/data.js`).
+- **Three tap games:** Blast the asteroid, Quick-draw and Snake cage (drag the snake or tap a cage). Every planet plays all three on its first three levels, in its own order (set in `js/data.js`).
+- **Answer choices grow with rank:** Cadet 3, Pilot 4, Commander and King of Cobras 5.
+- **Snake cage gets +1.5 seconds** on its speed goal, because dragging takes longer than tapping.
 - **Stars:**
   - 1 star for finishing
   - 2 stars for the accuracy goal
@@ -32,7 +34,7 @@ A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet w
 - `js/data.js`: **planets, levels and ranks.** Change names, colors, the order of tables or goals here.
 - `js/progress.js`: stars, unlocking, ranks and time boosts, saved in the browser
 - `js/facts.js`: picks problems and near-miss wrong answers
-- `js/round.js`: a level, with all five tap games and the typed boss
+- `js/round.js`: a level, with the three tap games and the typed boss
 - `js/splash.js`, `js/map.js`, `js/results.js`, `js/overlays.js`: the other screens
 - `js/sprites.js`: pixel art, drawn from little text grids
 - `js/sound.js`: synth sound effects

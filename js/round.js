@@ -1,5 +1,5 @@
-// One level. Five tap games (blast, highway, quick-draw, snake cage, hatch the egg)
-// and the boss, which is typed on the number pad.
+// One level. Three tap games (blast, quick-draw, snake cage) and the boss,
+// which is typed on the number pad.
 
 import { PLANETS, LEVELS, gameFor } from './data.js';
 import * as P from './progress.js';
@@ -23,13 +23,11 @@ const CAT = {
 };
 const HELLO = {
   blast: 'Zap the right rock!',
-  lanes: 'Tap a lane! Drive through the right sign.',
   draw: 'Wait for DRAW, then shoot the right robot!',
   cage: 'Drag the snake into the right cage!',
-  egg: 'Tap the egg with the right answer!',
   pad: 'Type to zap the boss!',
 };
-const UFO_GAMES = new Set(['blast', 'lanes', 'pad']);
+const UFO_GAMES = new Set(['blast', 'pad']);
 
 export function startRound(p, l) {
   const pl = PLANETS[p];
@@ -152,13 +150,16 @@ function next() {
 // Each game: setup(a, b) builds the targets and calls ready() when he can answer;
 // right(el) and wrong(el, ans) show what happened; place() lays out again.
 
-const optionsFor = (a, b, n) => shuffle([a * b, ...distractors(a, b).slice(0, n - 1)]);
+// How many answers to show comes from his rank: Cadet 3, Pilot 4, Commander and up 5.
+const optionsFor = (a, b) => shuffle([a * b, ...distractors(a, b, P.choices() - 1)]);
+// Evenly spread x positions (as a share of the screen width) for n targets.
+const spread = (n) => Array.from({ length: n }, (_, i) => (i + 0.5) / n);
 
 const GAME = {
   // --- Blast the asteroid ---
   blast: {
     setup(a, b) {
-      $('#field').innerHTML = optionsFor(a, b, 4).map((v, k) => `<button class="rock tap enter" data-v="${v}" style="animation-delay:${k * 50}ms" aria-label="${v}">
+      $('#field').innerHTML = optionsFor(a, b).map((v, k) => `<button class="rock tap enter" data-v="${v}" style="animation-delay:${k * 50}ms" aria-label="${v}">
         <div class="bob" style="--d:${(1.4 + Math.random()).toFixed(1)}s;--dl:-${(Math.random() * 2).toFixed(1)}s">${img('rock', 1, rockPal(R.pl))}</div><span class="n">${v}</span></button>`).join('');
       this.place();
       setTimeout(ready, 350);
@@ -171,10 +172,17 @@ const GAME = {
     },
     place() {
       const { W, top, h } = zone();
-      const size = Math.max(96, Math.min(180, W / 4.6, h / 2.1));
+      const rocks = $$('#field .rock');
+      const n = rocks.length;
+      const size = Math.max(90, Math.min(180, W / (n > 4 ? 5.4 : 4.6), h / 2.1));
       const rowH = h / 2;
-      const cells = [[0.27, 0], [0.73, 0], [0.3, 1], [0.7, 1]];
-      $$('#field .rock').forEach((r, k) => {
+      const CELLS = {
+        3: [[0.25, 0], [0.75, 0], [0.5, 1]],
+        4: [[0.27, 0], [0.73, 0], [0.3, 1], [0.7, 1]],
+        5: [[0.18, 0], [0.5, 0], [0.82, 0], [0.32, 1], [0.68, 1]],
+      };
+      const cells = CELLS[n] || CELLS[4];
+      rocks.forEach((r, k) => {
         const [cx, row] = cells[k];
         Object.assign(r.style, {
           left: `${cx * W - size / 2 + rand(-16, 16)}px`, top: `${top + row * rowH + (rowH - size * 0.75) / 2 + rand(-8, 8)}px`,
@@ -190,65 +198,10 @@ const GAME = {
     },
   },
 
-  // --- Highway lanes: tap a lane, drive through the sign with the right answer ---
-  lanes: {
-    setup(a, b, gen) {
-      const opts = optionsFor(a, b, 3);
-      $('#field').innerHTML = `<div class="road" id="road">${[0, 1, 2].map((i) => `<button class="lane" data-i="${i}" aria-label="Lane ${i + 1}"></button>`).join('')}</div>
-        ${opts.map((v, i) => `<div class="gate box p" data-v="${v}" data-i="${i}">${v}</div>`).join('')}`;
-      R.lane = 1;
-      this.place(true);
-      ready(); // he can pick a lane while the signs are still rolling in
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (!R || R.gen !== gen || R.lock) return;
-        $$('.gate').forEach((g) => { g.style.transition = 'top .6s steps(6)'; g.style.top = `${R.gateStop}px`; });
-      }));
-    },
-    bind(field) {
-      field.addEventListener('pointerdown', (e) => {
-        const lane = e.target.closest('.lane, .gate'); if (!lane || !R || R.lock) return;
-        e.preventDefault();
-        const i = +lane.dataset.i;
-        R.lock = true;
-        R.lane = i; this.moveUfo();
-        sfx.tap();
-        const gate = $(`.gate[data-i="${i}"]`);
-        const ufoY = $('#ufo').getBoundingClientRect().top;
-        setTimeout(() => {
-          $$('.gate').forEach((g) => { g.style.transition = 'top .25s steps(4)'; g.style.top = `${ufoY - g.offsetHeight / 2}px`; });
-          setTimeout(() => answer(+gate.dataset.v, gate, true), 260);
-        }, 130);
-      });
-    },
-    place(initial) {
-      const { W, top, bottom } = zone();
-      const rw = Math.min(W * 0.8, 640);
-      const left = (W - rw) / 2;
-      const road = $('#road'); if (!road) return;
-      Object.assign(road.style, { left: `${left}px`, width: `${rw}px`, top: `${top}px` });
-      R.laneX = [0, 1, 2].map((i) => left + rw * (i * 2 + 1) / 6);
-      R.gateStop = top + (bottom - top) * 0.25;
-      $$('.gate').forEach((g) => {
-        const gw = Math.min(150, rw / 3 - 20);
-        g.style.width = `${gw}px`;
-        g.style.left = `${R.laneX[+g.dataset.i] - gw / 2}px`;
-        if (initial) g.style.top = `${top - 90}px`;
-      });
-      this.moveUfo();
-    },
-    moveUfo() { const u = $('#ufo'); if (R && R.laneX) u.style.left = `${R.laneX[R.lane]}px`; },
-    right(el) { burst(el); },
-    wrong(el, ans) {
-      el.classList.add('bad');
-      $(`.gate[data-v="${ans}"]`)?.classList.add('good');
-      const u = $('#ufo'); u.classList.add('spin'); setTimeout(() => u.classList.remove('spin'), 600);
-    },
-  },
-
   // --- Quick-draw: wait for DRAW!, then shoot the robot cowboy with the right answer ---
   draw: {
     setup(a, b, gen) {
-      const opts = optionsFor(a, b, 3);
+      const opts = optionsFor(a, b);
       $('#field').innerHTML = `${img('cactus', 7, { G: '#3DDC84' }, 'cactus c1')}${img('cactus', 5, { G: '#2FB36B' }, 'cactus c2')}
         ${opts.map((v, i) => `<button class="duel" data-v="${v}" data-i="${i}" aria-label="${v}">
           <span class="robo">${img('robo', 6, { G: '#B7BDD0' })}</span><span class="crate box p">?</span></button>`).join('')}
@@ -272,10 +225,11 @@ const GAME = {
     },
     place() {
       const { W, top, h } = zone();
-      const cells = [0.2, 0.5, 0.8];
-      $$('.duel').forEach((d, i) => {
+      const duels = $$('.duel');
+      const cells = spread(duels.length);
+      duels.forEach((d, i) => {
         d.style.left = `${cells[i] * W - 60}px`;
-        d.style.top = `${top + h * 0.5 - 100 + (i === 1 ? -h * 0.12 : 0)}px`;
+        d.style.top = `${top + h * 0.5 - 100 + (i % 2 ? -h * 0.14 : 0)}px`;
       });
       const c1 = $('.cactus.c1'); if (c1) Object.assign(c1.style, { left: `${W * 0.04}px`, top: `${top + h * 0.45}px` });
       const c2 = $('.cactus.c2'); if (c2) Object.assign(c2.style, { left: `${W * 0.9}px`, top: `${top + h * 0.25}px` });
@@ -295,7 +249,7 @@ const GAME = {
   // --- Snake cage: drag the snake (or tap a cage) to put it in the right cage ---
   cage: {
     setup(a, b) {
-      const opts = optionsFor(a, b, 3);
+      const opts = optionsFor(a, b);
       $('#field').innerHTML = `${opts.map((v, i) => `<button class="cage" data-v="${v}" data-i="${i}" aria-label="Cage ${v}"><span class="tag box p">${v}</span><span class="bars"></span></button>`).join('')}
         <div class="snake" id="snake">${img('snake', 6, { S: R.pl.accent === '#3DDC84' ? '#FFD800' : '#3DDC84' }, '', 'snake')}</div>
         <div class="basket"></div>`;
@@ -353,9 +307,11 @@ const GAME = {
     },
     place() {
       const { W, top, h } = zone();
-      const cw = Math.min(170, W / 4.2);
-      $$('.cage').forEach((c, i) => {
-        Object.assign(c.style, { width: `${cw}px`, height: `${cw * 0.9}px`, left: `${[0.2, 0.5, 0.8][i] * W - cw / 2}px`, top: `${top + h * 0.08}px` });
+      const cages = $$('.cage');
+      const cells = spread(cages.length);
+      const cw = Math.min(170, W / (cages.length + 1.4));
+      cages.forEach((c, i) => {
+        Object.assign(c.style, { width: `${cw}px`, height: `${cw * 0.9}px`, left: `${cells[i] * W - cw / 2}px`, top: `${top + h * 0.08}px` });
       });
       const bk = $('.basket'); const { bottom } = zone();
       if (bk) Object.assign(bk.style, { left: `${W / 2 - 90}px`, top: `${bottom - 30}px` });
@@ -369,41 +325,6 @@ const GAME = {
       el.classList.add('rattle');
       $(`.cage[data-v="${ans}"]`)?.classList.add('right');
       const s = $('#snake'); s.style.transition = 'left .3s steps(4), top .3s steps(4)'; setTimeout(() => this.home(), 150);
-    },
-  },
-
-  // --- Hatch the egg: tap the egg with the right answer ---
-  egg: {
-    setup(a, b) {
-      const opts = optionsFor(a, b, 4);
-      $('#field').innerHTML = `<div class="nest"></div>${opts.map((v, i) => `<button class="egg enter" data-v="${v}" style="animation-delay:${i * 60}ms" aria-label="${v}">
-        <span class="shell">${img('egg', 1, { S: R.pl.accent })}</span><span class="n p">${v}</span></button>`).join('')}`;
-      this.place();
-      setTimeout(ready, 350);
-    },
-    bind(field) {
-      field.addEventListener('pointerdown', (e) => {
-        const g = e.target.closest('.egg'); if (!g || !R || R.lock) return;
-        e.preventDefault(); answer(+g.dataset.v, g);
-      });
-    },
-    place() {
-      const { W, top, h } = zone();
-      const ew = Math.max(90, Math.min(150, W / 6, h / 2.4));
-      const y = top + h * 0.5 - ew * 0.6;
-      $$('.egg').forEach((g, i) => {
-        Object.assign(g.style, { width: `${ew}px`, height: `${ew * 1.2}px`, left: `${[0.17, 0.39, 0.61, 0.83][i] * W - ew / 2}px`, top: `${y + (i % 2 ? -14 : 8)}px` });
-        g.querySelector('.n').style.fontSize = `${Math.round(ew * 0.2)}px`;
-      });
-      const n = $('.nest'); if (n) Object.assign(n.style, { left: `${W * 0.08}px`, width: `${W * 0.84}px`, top: `${y + ew * 1.1}px` });
-    },
-    right(el) {
-      el.querySelector('.shell').innerHTML = img('hatched', 1, { G: '#3DDC84', S: R.pl.accent });
-      el.classList.add('hatch'); sfx.hatch(); sparkle(el);
-    },
-    wrong(el, ans) {
-      el.classList.add('wobble');
-      $(`.egg[data-v="${ans}"]`)?.classList.add('right');
     },
   },
 

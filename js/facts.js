@@ -51,16 +51,16 @@ export function buildFacts(p, l) {
   return out.map(([a, b]) => (Math.random() < 0.5 ? [a, b] : [b, a]));
 }
 
-// Three wrong answers that are close enough to need real thinking.
-export function distractors(a, b) {
+// Wrong answers that are close enough to need real thinking (3 by default).
+export function distractors(a, b, count = 3) {
   const n = a * b;
-  const near = [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, n + 1, n - 1, n + 10, n - 10, n + 2];
+  const near = [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, a * (b + 2), (a + 2) * b, n + 1, n - 1, n + 10, n - 10, n + 2];
   if (n > 9) near.push(+String(n).split('').reverse().join(''));
   if (n === 0) near.push(a, b, 1, 10, a + b);
   const set = [...new Set(near.filter((v) => v >= 0 && v !== n && Number.isInteger(v)))];
   shuffle(set);
-  const out = set.slice(0, 3);
-  while (out.length < 3) {
+  const out = set.slice(0, count);
+  while (out.length < count) {
     const v = rand(0, Math.max(20, n + 15));
     if (v !== n && !out.includes(v)) out.push(v);
   }
