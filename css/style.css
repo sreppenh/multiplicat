@@ -31,6 +31,8 @@ img.px { image-rendering: pixelated; image-rendering: crisp-edges; display: bloc
 .logo { display: flex; align-items: center; gap: 12px; margin-right: auto; min-height: 44px; }
 .logo h1 { margin: 0; font: 22px/1 var(--pixel); color: var(--gold); text-shadow: 3px 3px 0 #9B5CFF; }
 .chip { display: flex; align-items: center; gap: 8px; font: 12px/1 var(--pixel); padding: 10px 12px; min-height: 44px; }
+.chip.ready { color: var(--gold); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { box-shadow: 0 0 0 4px var(--gold); color: #fff; } }
 .gear { width: 48px; height: 48px; display: grid; place-items: center; font: 18px var(--pixel); position: relative; }
 .gear .ring { position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--gold); clip-path: inset(100% 0 0 0); }
 .gear.holding .ring { animation: fill 2s linear forwards; }

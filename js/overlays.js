@@ -20,17 +20,31 @@ function card(html, button = 'OK!') {
   });
 }
 
-export function rankUp(rank) {
+// He earned a new rank: he picks RANK UP! or Not yet. Resolves true if he ranked up.
+export function rankEarned(rank) {
   const i = RANKS.indexOf(rank);
-  sfx.fanfare(); speed();
+  sfx.unlock(); speed();
   const stars = [0, 1, 2].map(() => starImg(i, 6)).join('');
-  return card(`
-    <h2>RANK UP!</h2>
-    <div class="row">${img('ufo', 6)}${img('catHappy', 6)}</div>
-    <p>You are now a</p>
-    <h2 style="font-size:clamp(22px,5vw,36px)">${rank.name.toUpperCase()}</h2>
-    <div class="row">${stars}</div>
-    <p>New star color! Your speed goal is now ${rank.pace / 1000} seconds.</p>`, 'AWESOME');
+  return new Promise((resolve) => {
+    const o = overlay();
+    o.innerHTML = `<div class="card box" role="dialog" aria-modal="true">
+      <h2>YOU EARNED</h2>
+      <h2 style="font-size:clamp(22px,5vw,36px)">${rank.name.toUpperCase()}!</h2>
+      <div class="row">${img('ufo', 6)}${img('catHappy', 6)}</div>
+      <div class="row">${stars}</div>
+      <p>${rank.name}: ${rank.choices} choices, ${rank.pace / 1000}-second speed goal, new star color.</p>
+      <div class="btns"><button class="btn main" id="rkUp">RANK UP!</button><button class="btn" id="rkWait">NOT YET</button></div>
+      <p style="font-size:22px;color:#BDBDBD">Not ready? You can rank up any time from the map.</p>
+    </div>`;
+    o.hidden = false;
+    $('#rkUp').focus();
+    $('#rkUp').onclick = () => {
+      P.acceptRank(); sfx.fanfare(); speed();
+      o.hidden = true; o.innerHTML = '';
+      resolve(true);
+    };
+    $('#rkWait').onclick = () => { sfx.tap(); o.hidden = true; o.innerHTML = ''; resolve(false); };
+  });
 }
 
 export function stickerEarned(pl) {
@@ -70,7 +84,7 @@ export function openGrownups(onChange) {
           <button class="opt ${st.settings.sound ? 'on' : ''}" data-sound="1">On</button>
           <button class="opt ${st.settings.sound ? '' : 'on'}" data-sound="0">Off</button></div></div>
         <div><h3>RANK</h3><div class="opts">${RANKS.map((r, i) => `<button class="opt ${st.rank === i ? 'on' : ''}" data-rank="${i}">${r.name}</button>`).join('')}</div>
-          <small>Ranks normally go up on their own: 3 stars on ${5} levels in a row.</small></div>
+          <small>He earns the next rank with 3 stars on 5 levels in a row, then chooses whether to take it.</small></div>
         <div><h3>OPEN EVERY PLANET</h3><div class="opts">
           <button class="opt ${st.unlockAll ? 'on' : ''}" data-all="1">Yes</button>
           <button class="opt ${st.unlockAll ? '' : 'on'}" data-all="0">No</button></div>

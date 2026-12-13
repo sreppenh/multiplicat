@@ -5,7 +5,7 @@ import * as P from './progress.js';
 import { img, planetImg } from './sprites.js';
 import { $, show, starImg, paint } from './ui.js';
 import { sfx, unlockAudio } from './sound.js';
-import { openStickers, openGrownups } from './overlays.js';
+import { openStickers, openGrownups, rankEarned } from './overlays.js';
 
 let onPlay = () => {};
 export const setOnPlay = (fn) => { onPlay = fn; };
@@ -48,6 +48,7 @@ export function renderMap() {
     <header class="top box">
       <button class="logo" id="homeBtn" aria-label="Back to start">${img('ufo', 3)}${img('cat', 3)}<h1>MULTIPLICAT</h1></button>
       <div class="chip box" title="Your rank">${rankStar}<span>${rank.name.toUpperCase()}</span></div>
+      ${P.readyRank() ? `<button class="chip box ready" id="readyBtn">${starImg(st.rank + 1, 3)}<span>${P.readyRank().name.toUpperCase()} READY!</span></button>` : ''}
       <div class="chip box">${starImg(st.rank, 2)}<span>${P.totalStars()}</span></div>
       <button class="chip box" id="stickersBtn">STICKERS ${stickers}/${PLANETS.length}</button>
       <button class="gear box" id="gear" aria-label="Grown-ups: press and hold">⚙<span class="ring"></span></button>
@@ -60,6 +61,8 @@ export function renderMap() {
     unlockAudio(); sfx.tap();
     onPlay(+b.dataset.p, +b.dataset.l);
   };
+  const rb = $('#readyBtn');
+  if (rb) rb.onclick = async () => { unlockAudio(); sfx.tap(); if (await rankEarned(P.readyRank())) renderMap(); };
   $('#homeBtn').onclick = () => { sfx.tap(); onHome(); };
   $('#stickersBtn').onclick = () => { unlockAudio(); sfx.tap(); openStickers(); };
 

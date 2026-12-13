@@ -5,7 +5,7 @@ import * as P from './progress.js';
 import { img } from './sprites.js';
 import { $, show, starImg } from './ui.js';
 import { sfx } from './sound.js';
-import { rankUp, stickerEarned, newPlanet } from './overlays.js';
+import { rankEarned, stickerEarned, newPlanet } from './overlays.js';
 
 let go = { map: () => {}, play: () => {} };
 export const setResultHandlers = (h) => { go = h; };
@@ -31,7 +31,7 @@ export async function showResults(sum, res) {
   else if (res.boosted) hint = `⚡ Time boost! You get ${res.boost} extra second${res.boost > 1 ? 's' : ''} on this level now.`;
   else if (isBoss && n < 3) hint = 'Get 3 stars on the boss to fly to the next planet!';
   else if (!nextOpen && n < 2) hint = 'Get 2 stars to open the next level.';
-  else if (st.streak > 0 && st.rank < 3) hint = `3-star streak: ${st.streak} of ${PROMOTE_STREAK} for a rank up!`;
+  else if (st.streak > 0 && st.rank < 3 && !P.readyRank()) hint = `3-star streak: ${st.streak} of ${PROMOTE_STREAK} for a rank up!`;
 
   $('#results').innerHTML = `<div class="res">
     <h2>${isBoss && n >= 2 ? `${pl.boss.toUpperCase()} DEFEATED!` : TITLES[n].toUpperCase()}</h2>
@@ -62,6 +62,6 @@ export async function showResults(sum, res) {
   // Celebrations, one after another, after the stars land.
   await new Promise((r) => setTimeout(r, 1400));
   if (res.sticker) await stickerEarned(res.sticker);
-  if (res.promotedTo) await rankUp(res.promotedTo);
+  if (res.earned) await rankEarned(res.earned);
   if (res.newPlanet) await newPlanet(res.newPlanet);
 }

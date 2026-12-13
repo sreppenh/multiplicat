@@ -15,6 +15,7 @@ const fresh = () => ({
   v: VERSION,
   rank: 0,          // index into RANKS
   streak: 0,        // 3-star levels in a row
+  ready: null,      // rank index he has earned but not taken yet (he chose "Not yet")
   levels: {},       // "planet-level" -> { stars, rank, tries, boost }
   facts: {},        // "3x7" -> { seen, wrong, ms }
   stickers: {},     // planet id -> date earned
@@ -54,7 +55,16 @@ export const get = () => state;
 export const rank = () => RANKS[state.rank];
 
 export function resetAll() { state = fresh(); save(); }
-export function setRank(i) { state.rank = Math.max(0, Math.min(RANKS.length - 1, i)); state.streak = 0; save(); }
+export function setRank(i) { state.rank = Math.max(0, Math.min(RANKS.length - 1, i)); state.streak = 0; state.ready = null; save(); }
+
+// A rank he has earned but not taken yet, or null.
+export const readyRank = () => (state.ready != null && state.ready > state.rank ? RANKS[state.ready] : null);
+// He tapped RANK UP!
+export function acceptRank() {
+  if (!readyRank()) return null;
+  state.rank = state.ready; state.ready = null; state.streak = 0; save();
+  return RANKS[state.rank];
+}
 export function setUnlockAll(on) { state.unlockAll = on; save(); }
 export function setSound(on) { state.settings.sound = on; save(); }
 
@@ -132,14 +142,14 @@ export function recordResult(p, l, { right, total, avgMs }) {
   }
   state.levels[k] = rec;
 
-  // Promotions.
+  // Earning the next rank. He chooses whether to take it (RANK UP! or Not yet).
+  // If he already has one waiting, he isn't asked again: the map button stays.
   state.streak = stars === 3 ? state.streak + 1 : 0;
-  let promotedTo = null;
-  if (state.streak >= PROMOTE_STREAK) {
-    if (state.rank < 2) {
-      state.rank += 1; state.streak = 0; promotedTo = RANKS[state.rank];
-    } else if (state.rank === 2 && goldLevels() >= KING_GOLD_LEVELS) {
-      state.rank = 3; state.streak = 0; promotedTo = RANKS[3];
+  let earned = null;
+  if (state.streak >= PROMOTE_STREAK && !readyRank()) {
+    const canKing = state.rank === 2 && goldLevels() >= KING_GOLD_LEVELS;
+    if (state.rank < 2 || canKing) {
+      state.ready = state.rank + 1; state.streak = 0; earned = RANKS[state.ready];
     }
   }
 
@@ -157,7 +167,7 @@ export function recordResult(p, l, { right, total, avgMs }) {
     pace,
     boosted,
     boost: rec.boost,
-    promotedTo,
+    earned,
     sticker,
     newPlanet: !nextWasOpen && p + 1 < PLANETS.length && planetOpen(p + 1) ? PLANETS[p + 1] : null,
     nextLevelOpened: !levelNextWasOpen && l + 1 < LEVELS.length && isUnlocked(p, l + 1),
