@@ -22,12 +22,13 @@ export async function showResults(sum, res) {
   const avg = sum.right ? (sum.avgMs / 1000).toFixed(1) : '–';
 
   const missed = [...new Map(sum.log.filter((x) => !x.ok).map((x) => [P.factKey(x.a, x.b), x])).values()];
-  const nextOpen = l + 1 < LEVELS.length ? P.isUnlocked(p, l + 1) : (p + 1 < PLANETS.length && P.isUnlocked(p + 1, 0));
+  const nextOpen = l + 1 < LEVELS.length ? P.isUnlocked(p, l + 1) : (p + 1 < PLANETS.length && P.planetOpen(p + 1));
   const nextSpot = l + 1 < LEVELS.length ? { p, l: l + 1 } : { p: p + 1, l: 0 };
   const isBoss = lv.id === 'boss';
 
   let hint = '';
-  if (res.boosted) hint = `⚡ Time boost! You get ${res.boost} extra second${res.boost > 1 ? 's' : ''} on this level now.`;
+  if (!P.planetOpen(p)) hint = `Practice round! Reach ${pl.name} to open its other levels.`;
+  else if (res.boosted) hint = `⚡ Time boost! You get ${res.boost} extra second${res.boost > 1 ? 's' : ''} on this level now.`;
   else if (isBoss && n < 3) hint = 'Get 3 stars on the boss to fly to the next planet!';
   else if (!nextOpen && n < 2) hint = 'Get 2 stars to open the next level.';
   else if (st.streak > 0 && st.rank < 3) hint = `3-star streak: ${st.streak} of ${PROMOTE_STREAK} for a rank up!`;

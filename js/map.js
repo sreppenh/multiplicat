@@ -22,17 +22,18 @@ export function renderMap() {
   const stickers = Object.keys(st.stickers).length;
 
   const planets = PLANETS.map((pl, p) => {
-    const open = P.isUnlocked(p, 0);
+    const open = P.planetOpen(p);
     const lvls = LEVELS.map((lv, l) => {
       const rec = P.level(p, l);
       const ok = P.isUnlocked(p, l);
       const isHere = here.p === p && here.l === l;
       const stars = [0, 1, 2].map((i) => starImg(rec.rank, 2, i < rec.stars)).join('');
-      return `<button class="lv ${lv.id === 'boss' ? 'boss' : ''} ${isHere ? 'here' : ''}" data-p="${p}" data-l="${l}" ${ok ? '' : 'disabled'}
+      const practice = !open && l === 0;
+      return `<button class="lv ${lv.id === 'boss' ? 'boss' : ''} ${isHere ? 'here' : ''} ${practice ? 'practice' : ''}" data-p="${p}" data-l="${l}" ${ok ? '' : 'disabled'}
           aria-label="${pl.name}, ${lv.name}${ok ? `, ${rec.stars} stars` : ', locked'}">
         ${isHere ? `<span class="ufo-here">${img('ufo', 3)}</span>` : ''}
         ${rec.boost ? `<span class="boost-tag">+${rec.boost}s</span>` : ''}
-        <span class="ln">${lv.name.toUpperCase()}</span>
+        <span class="ln">${practice ? 'PRACTICE' : lv.name.toUpperCase()}</span>
         ${ok ? `<span class="mode">${GAMES[gameFor(p, l)].label}</span>` : img('lock', 4)}
         <span class="stars">${stars}</span>
       </button>`;

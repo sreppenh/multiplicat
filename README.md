@@ -19,6 +19,7 @@ A pixel-art times tables game for iPad. Fly a purple UFO from planet to planet w
   - 2 stars for the accuracy goal
   - 3 stars for the accuracy goal *and* the speed goal
   - 2 stars opens the next level. 3 stars on a boss opens the next planet and earns its sticker.
+  - **Meet it is always open on every planet** (shown as PRACTICE on planets he hasn't reached), so he can practice any single table early. Mix it, Speed it and the boss still open in order.
 - **Ranks:** Cadet → Pilot → Commander → King of Cobras.
   - He moves up after 3 stars on 5 levels in a row. King of Cobras also needs 12 levels with gold stars.
   - Stars are colored by the rank they were earned at: bronze, silver, gold, then rainbow.

@@ -61,21 +61,23 @@ export function setSound(on) { state.settings.sound = on; save(); }
 const key = (p, l) => `${PLANETS[p].id}-${l}`;
 export const level = (p, l) => state.levels[key(p, l)] || { stars: 0, rank: 0, tries: 0, boost: 0 };
 
-// Level 1 of a planet opens when the previous planet's boss has 3 stars.
-// Later levels open with 2 stars on the level before.
+// A planet is reached when the previous planet's boss has 3 stars.
+export const planetOpen = (p) => state.unlockAll || p === 0 || level(p - 1, LEVELS.length - 1).stars >= 3;
+
+// "Meet it" (just one table) is always open, so he can practice any table early.
+// The mixed levels open in order: the planet must be reached, then 2 stars on the level before.
 export function isUnlocked(p, l) {
-  if (state.unlockAll) return true;
-  if (l > 0) return level(p, l - 1).stars >= 2;
-  if (p === 0) return true;
-  return level(p - 1, LEVELS.length - 1).stars >= 3;
+  if (state.unlockAll || l === 0) return true;
+  return planetOpen(p) && level(p, l - 1).stars >= 2;
 }
 
 export const planetCleared = (p) => level(p, LEVELS.length - 1).stars >= 3;
 
-// The level the UFO sits on: the furthest open level, or the first one without 3 stars on it.
+// The level the UFO sits on: on the furthest planet reached, the first level without 3 stars.
 export function currentSpot() {
   let last = { p: 0, l: 0 };
   for (let p = 0; p < PLANETS.length; p++) {
+    if (!planetOpen(p)) return last;
     for (let l = 0; l < LEVELS.length; l++) {
       if (!isUnlocked(p, l)) return last;
       last = { p, l };
@@ -107,7 +109,7 @@ export function recordResult(p, l, { right, total, avgMs }) {
   const k = key(p, l);
   const old = level(p, l);
   const wasCleared = planetCleared(p);
-  const nextWasOpen = p + 1 < PLANETS.length && isUnlocked(p + 1, 0);
+  const nextWasOpen = p + 1 < PLANETS.length && planetOpen(p + 1);
   const levelNextWasOpen = l + 1 < LEVELS.length && isUnlocked(p, l + 1);
 
   const rec = { ...old, tries: old.tries + 1 };
@@ -157,7 +159,7 @@ export function recordResult(p, l, { right, total, avgMs }) {
     boost: rec.boost,
     promotedTo,
     sticker,
-    newPlanet: !nextWasOpen && p + 1 < PLANETS.length && isUnlocked(p + 1, 0) ? PLANETS[p + 1] : null,
+    newPlanet: !nextWasOpen && p + 1 < PLANETS.length && planetOpen(p + 1) ? PLANETS[p + 1] : null,
     nextLevelOpened: !levelNextWasOpen && l + 1 < LEVELS.length && isUnlocked(p, l + 1),
   };
 }
